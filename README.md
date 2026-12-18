@@ -1,81 +1,63 @@
 # Social Sandbox Backend Test
 
-A small React application with a FastAPI backend. The frontend displays a
-social feed and fetches a message from the API when the page loads.
-
-## Services
-
-- Vite frontend: `http://localhost:5173`
-- FastAPI backend: `http://localhost:8081`
-
-The frontend API URL is configured with `VITE_API_URL`. The development and
-production environment files currently set it to:
-
-```text
-http://localhost:8081
-```
+This React app calls a Go service when the page loads. It displays the request
+URL, HTTP status, service name and message, or the error returned by the browser.
 
 ## Requirements
 
-- Node.js and npm
-- Python 3
+- Go 1.22 or newer
+- Node.js and npm for the frontend
 
-## Install
-
-Install the frontend dependencies:
-
-```bash
-npm ci
-```
-
-Create a Python virtual environment and install the backend dependencies:
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-```
+The backend uses only the Go standard library.
 
 ## Run
 
-Start the backend:
+Start the backend from the repository root.
 
 ```bash
-source .venv/bin/activate
-npm run start:backend
+go run ./backend
 ```
 
-Start the frontend in another terminal:
+The `npm run start:backend` command runs the same service on port 8081.
+To build a standalone binary, run `go build -o bin/server ./backend`.
+
+In a second terminal, install the frontend dependencies and start Vite.
 
 ```bash
+npm ci
 npm run start:frontend
 ```
 
-Open `http://localhost:5173` in a browser.
+Open [http://localhost:5173](http://localhost:5173). The frontend reads
+`VITE_API_URL` at development server startup or build time. Both environment
+files default to `http://localhost:8081`.
 
 ## API
 
-Health check:
-
 ```bash
 curl -fsS http://localhost:8081/api/health
-```
-
-Example message:
-
-```bash
 curl -fsS http://localhost:8081/api/message
 ```
 
-## Tests
+The health endpoint returns the service name and `"status":"ok"`. The message
+endpoint returns the service name and the greeting shown in the browser.
 
-Run the frontend tests:
+Browse the API in [Swagger UI](http://localhost:8081/docs) or
+[ReDoc](http://localhost:8081/redoc). Both pages use the
+[OpenAPI schema](http://localhost:8081/openapi.json) embedded in the Go binary.
+Update `backend/docs/openapi.json` when the API changes.
+
+## Checks
+
+Run the backend tests from the repository root.
+
+```bash
+go test ./...
+```
+
+Run the frontend tests and production build.
 
 ```bash
 npm test
-```
-
-Create a production build:
-
-```bash
 npm run build
 ```

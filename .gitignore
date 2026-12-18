@@ -2,11 +2,13 @@
 node_modules/
 
 # Build output
+/bin/
 dist/
 dist-ssr/
 coverage/
 
 # Vite
+/.air/cloud/vite.air.config.mjs
 .vite/
 
 # Environment variables

@@ -36,9 +36,13 @@ echo 'Installing JavaScript dependencies'
 # packages required by newer npm versions. Do not rewrite product files during
 # environment setup; resolve the manifest into the cached node_modules tree.
 npm install --no-save --package-lock=false
-echo 'Creating Python virtual environment'
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+if ! command -v go >/dev/null; then
+  echo 'Installing Go'
+  sudo apt-get update
+  sudo apt-get install -y --no-install-recommends golang-go libc6-dev
+fi
+echo 'Testing Go backend'
+go test ./...
 echo 'Priming frontend production build and test caches'
 npm run build
 npm test
@@ -51,8 +55,8 @@ import baseConfig from '${WORKSPACE_DIR}/vite.config.ts';
 export default mergeConfig(baseConfig, { server: { allowedHosts: true } });
 EOF
 
-echo 'Starting FastAPI backend on port 8081'
-nohup .venv/bin/python -m uvicorn backend.main:app --host 0.0.0.0 --port 8081 > /tmp/social-sandbox-backend.log 2>&1 &
+echo 'Starting Go backend on port 8081'
+nohup npm run start:backend > /tmp/social-sandbox-backend.log 2>&1 &
 echo 'Starting Vite frontend on port 5173'
 nohup npm run start:frontend -- --config "$VITE_CONFIG" > /tmp/social-sandbox-frontend.log 2>&1 &
 
